@@ -1,0 +1,83 @@
+== DoveCot IMAP-Server on IOS ==
+
+===IMAPS Server Dovecot in FreeBSD Jail===
+
+===Dovecot installieren:===
+pkg install dovecot
+
+===User anlegen:===
+adduser myuser
+... alles ausfüllen und passwort setzen ...
+
+===Service konfigurieren:===
+<pre>
+mkdir /etc/ssl/certs
+mkdir /etc/ssl/private
+Aktuelle Zertifikate für myuser von banane kopieren in certs/dovecot.pem und private/dovecot.pem
+
+vi /usr/local/etc/dovecot.conf
+protocols = imaps
+listen = *
+disable_plaintext_auth = no
+shutdown_clients = yes
+log_path = /var/log/dovecot.error
+info_log_path = /var/log/dovecot.info
+log_timestamp = "%b %d %H:%M:%S "
+syslog_facility = mail
+ssl = required
+ssl_cert_file = /etc/ssl/certs/dovecot.pem #my.server.name CRT
+ssl_key_file = /etc/ssl/private/dovecot.pem #my.server.name KEY
+ssl_cipher_list = DHE-RSA-AES256-SHA:DHE-DSS-AES256-SHA:AES256-SHA:DHE-RSA-AES128-SHA:!LOW:!MEDIUM:!SSLv2:!NULL:!EXPORT
+verbose_ssl = yes
+login_greeting = ready.
+mail_location = mbox:~/mail/:INBOX=/var/mail/%u
+mail_privileged_group = mail
+dotlock_use_excl = yes
+mbox_read_locks = fcntl
+mbox_write_locks = dotlock fcntl
+mbox_dirty_syncs = yes
+mbox_very_dirty_syncs = yes
+...restliche defaults...
+
+chown myuser:mail /var/mail/myuser
+chmod 0770 /var/mail/myuser
+mbox Files reinkopieren in /home/myuser/mail/ und
+chgrp -R mail /home/myuser/mail
+</pre>
+
+===Service in /etc/rc.conf enablen:===
+<pre>
+dovecot_enable="YES"
+
+service dovecot restart
+</pre>
+
+**iPad einrichten:**
+<pre>
+neuer Mail-Account: Andere
+Name und Server erst mal eingeben, wird später genauer wenn der Wizard aufgibt
+dann IMAP wählen Server my.server.name
+Username myuser
+Passwort mypass
+Port und SSL geht wieder automatisch
+Versandserver ingeben ohne User und Pass
+danach Weiter klicken, und statt auf Sichern auf Bearbeiten klicken, dann
+ist es komischerweise abgespeichert, nur auf Sichern reicht nicht.
+
+Jetzt den Account auf Manuell Pulling setzen, und die ganzen Mailboxen
+bewundern (nicht Posteingang sondern unten bei andere Ordner in Mail)
+</pre>
+
+===Tipp zur Suche unter IOS9===
+<pre>
+Für die Suche kann man innerhalb des Ordners beim Suchbegriff eingeben,
+gleich drunter draufklicken und nach ein paar Ergebnissen sogar angeben
+dass nur im Betreff gesucht werden soll, ist etwas umständlich zeitlich versteckt in IOS9.
+</pre>
+
+===Outlook PST in mbox konvertieren===
+<pre>
+Outlook PST Files können mit readpst in mbox Format unter Linux konvertiert werden.
+Passwort ist irrelevant, da nicht wirklich existent (Data ist unencrypted)
+Wow Microsoft, was fuer ein Kack.
+</pre>
