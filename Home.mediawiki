@@ -52,7 +52,7 @@ dovecot_enable="YES"
 service dovecot restart
 </pre>
 
-**iPad einrichten:**
+===iPad einrichten:===
 <pre>
 neuer Mail-Account: Andere
 Name und Server erst mal eingeben, wird später genauer wenn der Wizard aufgibt
